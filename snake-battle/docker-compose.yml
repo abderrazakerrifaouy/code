@@ -1,0 +1,41 @@
+
+services:
+  backend:
+    build: ./backend
+    container_name: snake_backend
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+    networks:
+      - snake-network
+
+  frontend-pc:
+    build:
+      context: ./frontend-pc
+      args:
+        - VITE_HOST_IP=${HOST_IP:-192.168.1.100}
+    container_name: snake_pc
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    networks:
+      - snake-network
+
+  frontend-mobile:
+    build:
+      context: ./frontend-mobile
+      args:
+        - VITE_HOST_IP=${HOST_IP:-192.168.1.100}
+    container_name: snake_mobile
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+    networks:
+      - snake-network
+
+networks:
+  snake-network:
+    driver: bridge
